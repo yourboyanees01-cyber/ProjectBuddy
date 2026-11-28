@@ -37,3 +37,10 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# ProjectBuddy local data and runner
+.idea/
+*.db
+*.db-*
+ProjectBuddy.jar
+lib/

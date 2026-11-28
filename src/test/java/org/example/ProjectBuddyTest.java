@@ -1,0 +1,136 @@
+package org.example;
+
+import java.sql.SQLException;
+import java.nio.file.Path;
+import org.junit.jupiter.api.io.TempDir;
+import org.example.ProjectRecords.View;
+import org.example.Store.Accounts;
+import org.example.Store.Approval;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+final class ProjectBuddyTest {
+    @TempDir
+    static Path tempDirectory;
+
+    @BeforeAll
+    static void initialize() throws Exception {
+        System.setProperty("projectbuddy.database", tempDirectory.resolve("test.db").toString());
+        Store.initializeDatabase();
+    }
+
+    @Test
+    void registrationAndAdminModeration() throws Exception {
+        long admin = createAccount("setup", true);
+        long student = createAccount("moderation-student", false);
+        assertFalse(Accounts.register("Other Administrator", "other-admin", password(), true));
+        assertFalse(Accounts.register("Duplicate", "moderation-student", password()));
+        assertNull(Accounts.signIn("moderation-student", "wrong".toCharArray()));
+        assertNull(Accounts.signIn("invalid", password()));
+        assertEquals("ADMIN", Accounts.signIn("setup", password()).role());
+        assertEquals(1, ProjectRecords.list(View.STUDENTS, admin, "moderation-student").size());
+        assertEquals(1, ProjectRecords.list(View.STUDENTS, admin, "Student moderation").size());
+        assertTrue(ProjectRecords.list(View.STUDENTS, student, "").isEmpty());
+        assertFalse(ProjectRecords.moderate(View.STUDENTS, student, student, false));
+        assertTrue(ProjectRecords.moderate(View.STUDENTS, admin, student, false));
+        assertNull(Accounts.signIn("moderation-student", password()));
+
+        Store.initializeDatabase();
+        assertNull(Accounts.signIn("moderation-student", password()));
+        assertTrue(ProjectRecords.moderate(View.STUDENTS, admin, student, true));
+        assertEquals(student, Accounts.signIn("moderation-student", password()).userId());
+
+        long team = createTeam(student, "Moderation", "Hide and Restore", 3);
+        assertFalse(ProjectRecords.moderate(View.LISTINGS, student, team, true));
+        assertTrue(ProjectRecords.moderate(View.LISTINGS, admin, team, true));
+        assertEquals(0, Store.findVisibleTeams("Moderation", false, student).length);
+        Object[] hidden = ProjectRecords.list(View.LISTINGS, admin, "").stream()
+                .filter(row -> row[0].equals("Hide and Restore")).findFirst().orElseThrow();
+        assertEquals("Hidden", hidden[3]);
+        assertEquals(1, ((Number) hidden[4]).intValue());
+        assertEquals(3, ((Number) hidden[5]).intValue());
+        assertTrue(ProjectRecords.list(View.LISTINGS, student, "").isEmpty());
+        assertTrue(ProjectRecords.moderate(View.LISTINGS, admin, team, false));
+        assertEquals(1, Store.findVisibleTeams("Moderation", false, student).length);
+    }
+
+    @Test
+    void requestHistoryOwnershipAndCapacity() throws Exception {
+        long owner = createAccount("flow-owner", false);
+        long first = createAccount("flow-first", false);
+        long second = createAccount("flow-second", false);
+        long team = createTeam(owner, "WEB", "THYNKSHELF", 2);
+        assertEquals(1, ProjectRecords.members(team, owner).size());
+        assertTrue(ProjectRecords.members(team, first).isEmpty());
+        assertFalse(Store.submitJoinRequest(team, owner));
+        assertTrue(Store.submitJoinRequest(team, first));
+        assertFalse(Store.submitJoinRequest(team, first));
+        assertTrue(ProjectRecords.list(View.HISTORY, second, "").isEmpty());
+        long initial = ProjectRecords.pending(team, owner).getFirst().id();
+        assertFalse(ProjectRecords.decline(initial, second));
+        assertEquals(Approval.UNAVAILABLE, Store.approveJoinRequest(initial, second));
+        assertTrue(ProjectRecords.pending(team, second).isEmpty());
+        assertTrue(ProjectRecords.decline(initial, owner));
+        assertFalse(ProjectRecords.decline(initial, owner));
+        assertEquals("Declined", ProjectRecords.list(View.HISTORY, first, "").getFirst()[2]);
+        assertTrue(Store.submitJoinRequest(team, first));
+        assertTrue(Store.submitJoinRequest(team, second));
+        var pending = ProjectRecords.pending(team, owner);
+        assertEquals("Pending", ProjectRecords.list(View.HISTORY, second, "").getFirst()[2]);
+        assertEquals(Approval.ACCEPTED, Store.approveJoinRequest(pending.getFirst().id(), owner));
+        assertEquals(Approval.UNAVAILABLE, Store.approveJoinRequest(pending.getFirst().id(), owner));
+        assertEquals(Approval.FULL, Store.approveJoinRequest(pending.getLast().id(), owner));
+        assertEquals(2, ProjectRecords.members(team, owner).size());
+        Store.initializeDatabase();
+        assertEquals("Accepted", ProjectRecords.list(View.HISTORY, first, "").getFirst()[2]);
+        assertEquals("Pending", ProjectRecords.list(View.HISTORY, second, "").getFirst()[2]);
+        assertEquals(0, Store.findVisibleTeams("web", true, second).length);
+        assertEquals("Already joined", Store.findVisibleTeams("WEB", false, first)[0][5]);
+        assertFalse(Store.submitJoinRequest(team, first));
+    }
+
+    @Test
+    void failedMembershipWriteRollsBackApproval() throws Exception {
+        long owner = createAccount("rollback-owner", false);
+        long applicant = createAccount("rollback-applicant", false);
+        long team = createTeam(owner, "DB", "Rollback", 3);
+        assertTrue(Store.submitJoinRequest(team, applicant));
+        long request = ProjectRecords.pending(team, owner).getFirst().id();
+        execute("""
+                CREATE TRIGGER reject_membership BEFORE INSERT ON team_members
+                BEGIN SELECT RAISE(ABORT, 'test write failure'); END
+                """);
+        try {
+            assertThrows(SQLException.class, () -> Store.approveJoinRequest(request, owner));
+            assertThrows(SQLException.class, () -> Store.createTeam(owner, "DB", "Failed team", "Test", "SQL", 3));
+            assertEquals(1, ProjectRecords.ownedTeams(owner).size());
+            assertEquals("Pending", ProjectRecords.list(View.HISTORY, applicant, "").getFirst()[2]);
+            assertEquals(1, ProjectRecords.members(team, owner).size());
+        } finally {
+            execute("DROP TRIGGER reject_membership");
+        }
+        assertEquals(Approval.ACCEPTED, Store.approveJoinRequest(request, owner));
+    }
+
+    private static void execute(String sql) throws SQLException {
+        try (var connection = Store.connect(); var statement = connection.createStatement()) {
+            statement.execute(sql);
+        }
+    }
+
+    private static long createAccount(String id, boolean admin) throws Exception {
+        assertTrue(Accounts.register("Student " + id, id, password(), admin));
+        return Accounts.signIn(id, password()).userId();
+    }
+
+    private static long createTeam(long owner, String course, String title, int capacity) throws SQLException {
+        Store.createTeam(owner, course, title, "Project description", "Java", capacity);
+        return ProjectRecords.ownedTeams(owner).getFirst().id();
+    }
+
+    private static char[] password() {
+        return "test-password".toCharArray();
+    }
+}

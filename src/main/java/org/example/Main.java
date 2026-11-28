@@ -1,30 +1,34 @@
 package org.example;
 
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 import javax.swing.*;
+import org.example.Store.Account;
+import org.example.Store.Accounts;
+import javax.swing.table.DefaultTableModel;
+import java.awt.BorderLayout;
 import java.awt.GridLayout;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public final class Main {
-    private static final String DATABASE_URL = "jdbc:sqlite:projectbuddy.db";
     private static final Logger LOG = Logger.getLogger(Main.class.getName());
 
     public static void main(String[] args) {
         try {
-            initializeDatabase();
-        } catch (IOException | SQLException ex) {
-            LOG.log(Level.SEVERE, "Database initialization failed", ex);
+            Store.initializeDatabase();
+            if (args.length == 1 && args[0].equals("--setup-admin")) {
+                setupAdministrator();
+                return;
+            }
+        } catch (IOException | SQLException | GeneralSecurityException | IllegalArgumentException ex) {
+            LOG.log(Level.SEVERE, "ProjectBuddy startup failed", ex);
+            if (args.length > 0) {
+                System.exit(1);
+                return;
+            }
             SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
                     null, ex.getMessage(), "ProjectBuddy Startup Error", JOptionPane.ERROR_MESSAGE));
             return;
@@ -38,21 +42,26 @@ public final class Main {
         });
     }
 
-    private static void initializeDatabase() throws IOException, SQLException {
-        try (var input = Main.class.getResourceAsStream("/schema.sql")) {
-            if (input == null) {
-                throw new IOException("Put schema.sql in src/main/resources.");
+    private static void setupAdministrator() throws SQLException, GeneralSecurityException {
+        var console = System.console();
+        if (console == null) {
+            throw new IllegalArgumentException("Run administrator setup from an interactive terminal.");
+        }
+        String id = console.readLine("Administrator sign-in ID: ");
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("A sign-in ID is required.");
+        }
+        char[] password = console.readPassword("Administrator password: ");
+        if (password == null) {
+            throw new IllegalArgumentException("A password is required.");
+        }
+        try {
+            if (!Accounts.register("System Administrator", id.strip(), password, true)) {
+                throw new IllegalArgumentException("An administrator already exists or the sign-in ID is taken.");
             }
-            String schema = new String(input.readAllBytes(), StandardCharsets.UTF_8)
-                    .replaceAll("(?m)^\\s*--[^\\r\\n]*", "");
-            try (var connection = DriverManager.getConnection(DATABASE_URL);
-                 var statement = connection.createStatement()) {
-                for (String sql : schema.split(";")) {
-                    if (!sql.isBlank()) {
-                        statement.execute(sql.trim());
-                    }
-                }
-            }
+            console.printf("Administrator created.%n");
+        } finally {
+            Arrays.fill(password, '\0');
         }
     }
 
@@ -156,11 +165,143 @@ public final class Main {
             JButton createTeam = new JButton("Create Team");
             createTeam.addActionListener(event -> showCreateTeam(window, account));
             panel.add(createTeam);
+            JButton myTeams = new JButton("My Teams");
+            myTeams.addActionListener(event -> {
+                window.setTitle("ProjectBuddy — My Teams");
+                window.setContentPane(
+                        new MyTeamsPanel(account.userId(), () -> showSignedIn(window, account)));
+                window.getRootPane().setDefaultButton(null);
+                window.pack();
+            });
+            panel.add(myTeams);
+            JButton browse = new JButton("Browse Teams");
+            browse.addActionListener(event -> showBrowseTeams(window, account));
+            panel.add(browse);
+            JButton requests = new JButton("Review Join Requests");
+            requests.addActionListener(event -> showJoinRequests(window, account));
+            panel.add(requests);
+            JButton history = new JButton("My Requests");
+            history.addActionListener(event -> showPanel(window, "My Requests",
+                    new DataPanel(account.userId(), () -> showSignedIn(window, account), ProjectRecords.View.HISTORY)));
+            panel.add(history);
+        } else if (account.role().equals("ADMIN")) {
+            JButton students = new JButton("Manage Students");
+            students.addActionListener(event -> showPanel(window, "Manage Students",
+                    new DataPanel(account.userId(), () -> showSignedIn(window, account), ProjectRecords.View.STUDENTS)));
+            panel.add(students);
+            JButton listings = new JButton("Manage Listings");
+            listings.addActionListener(event -> showPanel(window, "Manage Listings",
+                    new DataPanel(account.userId(), () -> showSignedIn(window, account), ProjectRecords.View.LISTINGS)));
+            panel.add(listings);
         }
         JButton signOut = new JButton("Sign Out");
         signOut.addActionListener(event -> showSignIn(window));
         panel.add(signOut);
         window.setTitle("ProjectBuddy — " + view);
+        window.setContentPane(panel);
+        window.getRootPane().setDefaultButton(null);
+        window.pack();
+    }
+
+    private static void showBrowseTeams(JFrame window, Account account) {
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+
+        JPanel filters = new JPanel();
+        JTextField course = new JTextField(18);
+        JCheckBox openOnly = new JCheckBox("Only teams with open places");
+        JButton apply = new JButton("Apply Filters");
+        JButton reset = new JButton("Clear Filters");
+        filters.add(new JLabel("Course"));
+        filters.add(course);
+        filters.add(openOnly);
+        filters.add(apply);
+        filters.add(reset);
+        panel.add(filters, BorderLayout.NORTH);
+
+        DefaultTableModel model = new DefaultTableModel(
+                new String[]{"Project", "Course", "Description", "Desired Skills", "Open Places", "Join Status", "Team ID"}, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        JTable table = new JTable(model);
+        table.setFillsViewportHeight(true);
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.removeColumn(table.getColumnModel().getColumn(6));
+        panel.add(new JScrollPane(table), BorderLayout.CENTER);
+
+        JPanel footer = new JPanel(new BorderLayout());
+        JLabel status = new JLabel(" ");
+        JButton back = new JButton("Back");
+        footer.add(status, BorderLayout.CENTER);
+        JButton request = new JButton("Request to Join");
+        request.setEnabled(false);
+        JPanel actions = new JPanel();
+        actions.add(request);
+        actions.add(back);
+        footer.add(actions, BorderLayout.EAST);
+        table.getSelectionModel().addListSelectionListener(event -> {
+            int row = table.getSelectedRow();
+            request.setEnabled(row >= 0 && "Available".equals(
+                    model.getValueAt(table.convertRowIndexToModel(row), 5)));
+        });
+        panel.add(footer, BorderLayout.SOUTH);
+
+        Runnable refresh = () -> {
+            try {
+                Object[][] teams = Store.findVisibleTeams(course.getText().strip(), openOnly.isSelected(), account.userId());
+                model.setRowCount(0);
+                for (Object[] team : teams) {
+                    model.addRow(team);
+                }
+                status.setText(teams.length == 0 ? "No teams match these filters." : "Teams found: " + teams.length);
+            } catch (SQLException ex) {
+                LOG.log(Level.WARNING, "Could not load teams", ex);
+                status.setText("Could not refresh teams. Try Apply Filters again.");
+            }
+        };
+        request.addActionListener(event -> {
+            int selected = table.getSelectedRow();
+            if (selected < 0) {
+                return;
+            }
+            long teamId = (long) model.getValueAt(table.convertRowIndexToModel(selected), 6);
+            try {
+                boolean submitted = Store.submitJoinRequest(teamId, account.userId());
+                refresh.run();
+                JOptionPane.showMessageDialog(window, submitted
+                        ? "Join request submitted."
+                        : "This team is no longer available to request.");
+            } catch (SQLException ex) {
+                LOG.log(Level.WARNING, "Could not submit join request", ex);
+                JOptionPane.showMessageDialog(window, "Could not submit the join request. Try again.");
+            }
+        });
+        apply.addActionListener(event -> refresh.run());
+        course.addActionListener(event -> refresh.run());
+        openOnly.addActionListener(event -> refresh.run());
+        reset.addActionListener(event -> {
+            course.setText("");
+            openOnly.setSelected(false);
+            refresh.run();
+        });
+        back.addActionListener(event -> showSignedIn(window, account));
+        window.setTitle("ProjectBuddy — Browse Teams");
+        window.setContentPane(panel);
+        window.getRootPane().setDefaultButton(apply);
+        window.pack();
+        refresh.run();
+    }
+
+    private static void showJoinRequests(JFrame window, Account account) {
+        showPanel(window, "Review Join Requests",
+                new CreatorPanel(account.userId(), () -> showSignedIn(window, account)));
+    }
+
+    private static void showPanel(JFrame window, String title, JPanel panel) {
+        window.setTitle("ProjectBuddy — " + title);
         window.setContentPane(panel);
         window.getRootPane().setDefaultButton(null);
         window.pack();
@@ -199,7 +340,7 @@ public final class Main {
             }
 
             try {
-                createTeam(account.userId(), values[0], values[1], values[2], values[3], capacity);
+                Store.createTeam(account.userId(), values[0], values[1], values[2], values[3], capacity);
                 showSignedIn(window, account);
                 JOptionPane.showMessageDialog(window,
                         "Team created: " + values[1] + ". Open places: " + (capacity - 1) + ".");
@@ -216,131 +357,10 @@ public final class Main {
         window.pack();
     }
 
-    private static void createTeam(long creatorId, String course, String title,
-                                   String description, String skills, int capacity) throws SQLException {
-        try (var connection = DriverManager.getConnection(DATABASE_URL)) {
-            try (var settings = connection.createStatement()) {
-                settings.execute("PRAGMA foreign_keys = ON");
-            }
-            connection.setAutoCommit(false);
-            try (var team = connection.prepareStatement("""
-                         INSERT INTO teams (creator_id, course_label, project_title, description, desired_skills, capacity)
-                         VALUES (?, ?, ?, ?, ?, ?)
-                         RETURNING team_id
-                         """);
-                 var member = connection.prepareStatement(
-                         "INSERT INTO team_members (team_id, user_id) VALUES (?, ?)")) {
-                team.setLong(1, creatorId);
-                team.setString(2, course);
-                team.setString(3, title);
-                team.setString(4, description);
-                team.setString(5, skills);
-                team.setInt(6, capacity);
-                long teamId;
-                try (var rows = team.executeQuery()) {
-                    if (!rows.next()) {
-                        throw new SQLException("The new team ID was unavailable.");
-                    }
-                    teamId = rows.getLong(1);
-                }
-                member.setLong(1, teamId);
-                member.setLong(2, creatorId);
-                member.executeUpdate();
-                connection.commit();
-            } catch (SQLException ex) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackError) {
-                    ex.addSuppressed(rollbackError);
-                }
-                throw ex;
-            }
-        }
-    }
-
     private static void showFailure(JFrame window, Exception ex) {
         LOG.log(Level.WARNING, "Account operation failed", ex);
         JOptionPane.showMessageDialog(window, "ProjectBuddy could not complete the operation. Try again.",
                 "Account Error", JOptionPane.ERROR_MESSAGE);
     }
 
-    private record Account(long userId, String displayName, String role) {}
-
-    private static final class Accounts {
-        private static final SecureRandom RANDOM = new SecureRandom();
-        private static final int ITERATIONS = 600_000;
-
-        static boolean register(String name, String id, char[] password)
-                throws SQLException, GeneralSecurityException {
-            byte[] salt = new byte[16];
-            RANDOM.nextBytes(salt);
-            var encoder = Base64.getEncoder();
-            String hash = encoder.encodeToString(salt) + ":" + encoder.encodeToString(derive(password, salt));
-
-            try (var connection = DriverManager.getConnection(DATABASE_URL);
-                 var statement = connection.prepareStatement("""
-                         INSERT INTO users (display_name, sign_in_id, password_hash)
-                         VALUES (?, ?, ?)
-                         ON CONFLICT(sign_in_id) DO NOTHING
-                         """)) {
-                statement.setString(1, name);
-                statement.setString(2, id);
-                statement.setString(3, hash);
-                return statement.executeUpdate() == 1;
-            }
-        }
-
-        static Account signIn(String id, char[] password)
-                throws SQLException, GeneralSecurityException {
-            if (id.isBlank() || isBlank(password)) {
-                return null;
-            }
-            try (var connection = DriverManager.getConnection(DATABASE_URL);
-                 var statement = connection.prepareStatement("""
-                         SELECT user_id, display_name, role, password_hash
-                         FROM users WHERE sign_in_id = ? AND is_active = 1
-                         """)) {
-                statement.setString(1, id);
-                try (var rows = statement.executeQuery()) {
-                    if (!rows.next()) {
-                        return null;
-                    }
-                    String[] parts = rows.getString("password_hash").split(":", -1);
-                    if (parts.length != 2) {
-                        return null;
-                    }
-                    try {
-                        var decoder = Base64.getDecoder();
-                        byte[] salt = decoder.decode(parts[0]);
-                        byte[] expectedHash = decoder.decode(parts[1]);
-                        if (MessageDigest.isEqual(expectedHash, derive(password, salt))) {
-                            return new Account(rows.getLong("user_id"), rows.getString("display_name"), rows.getString("role"));
-                        }
-                    } catch (IllegalArgumentException ex) {
-                        return null;
-                    }
-                    return null;
-                }
-            }
-        }
-
-        static boolean isBlank(char[] password) {
-            for (char character : password) {
-                if (!Character.isWhitespace(character)) {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        private static byte[] derive(char[] password, byte[] salt) throws GeneralSecurityException {
-            PBEKeySpec spec = new PBEKeySpec(password, salt, ITERATIONS, 256);
-            try {
-                return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                        .generateSecret(spec).getEncoded();
-            } finally {
-                spec.clearPassword();
-            }
-        }
-    }
 }
