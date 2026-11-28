@@ -330,10 +330,7 @@ public final class Main {
 
             int capacity;
             try {
-                capacity = Integer.parseInt(values[4]);
-                if (capacity < 2) {
-                    throw new NumberFormatException();
-                }
+                capacity = TeamCapacity.parse(values[4]);
             } catch (NumberFormatException ex) {
                 JOptionPane.showMessageDialog(window, "Enter a whole-number team size of at least 2.");
                 return;
