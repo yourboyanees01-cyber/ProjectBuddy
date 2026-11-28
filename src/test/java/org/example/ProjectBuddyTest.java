@@ -8,6 +8,8 @@ import org.example.Store.Accounts;
 import org.example.Store.Approval;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -112,6 +114,50 @@ final class ProjectBuddyTest {
             execute("DROP TRIGGER reject_membership");
         }
         assertEquals(Approval.ACCEPTED, Store.approveJoinRequest(request, owner));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1, false", "2, true", "3, true"})
+    void teamCapacityBoundary(int capacity, boolean valid) throws Exception {
+        long owner = createAccount("capacity-owner-" + capacity, false);
+        if (!valid) {
+            assertThrows(SQLException.class, () ->
+                    Store.createTeam(owner, "BVA", "Invalid capacity", "Project", "Java", capacity));
+            assertTrue(ProjectRecords.ownedTeams(owner).isEmpty());
+            return;
+        }
+
+        long team = createTeam(owner, "BVA", "Capacity " + capacity, capacity);
+        assertEquals(1, ProjectRecords.members(team, owner).size());
+        var listing = java.util.Arrays.stream(Store.findVisibleTeams("BVA", false, owner))
+                .filter(row -> ((Number) row[6]).longValue() == team)
+                .findFirst().orElseThrow();
+        assertEquals(capacity - 1, listing[4]);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, false", "1, true", "2, true"})
+    void joinRequestOpenPlacesBoundary(int openPlaces, boolean allowed) throws Exception {
+        long owner = createAccount("boundary-owner-" + openPlaces, false);
+        long applicant = createAccount("boundary-applicant-" + openPlaces, false);
+        long team = createTeam(owner, "BVA", "Open places " + openPlaces, Math.max(2, openPlaces + 1));
+        if (openPlaces == 0) {
+            long member = createAccount("boundary-member", false);
+            assertTrue(Store.submitJoinRequest(team, member));
+            long request = ProjectRecords.pending(team, owner).getFirst().id();
+            assertEquals(Approval.ACCEPTED, Store.approveJoinRequest(request, owner));
+        }
+
+        var listing = java.util.Arrays.stream(Store.findVisibleTeams("BVA", false, applicant))
+                .filter(row -> ((Number) row[6]).longValue() == team)
+                .findFirst().orElseThrow();
+        assertEquals(openPlaces, listing[4]);
+        assertEquals(allowed, Store.submitJoinRequest(team, applicant));
+        var history = ProjectRecords.list(View.HISTORY, applicant, "");
+        assertEquals(allowed ? 1 : 0, history.size());
+        if (allowed) {
+            assertEquals("Pending", history.getFirst()[2]);
+        }
     }
 
     private static void execute(String sql) throws SQLException {
