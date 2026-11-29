@@ -13,7 +13,7 @@ For each run record the commit and package version, date, Windows version, CPU, 
 | TC-33 | NFR-03 | Partial (W/G/A). Pirha verified that created and joined teams remained visible after restart. A complete snapshot comparison is still pending. |
 | TC-34 | NFR-04 | Pending. No demo-computer timings recorded. |
 | TC-35 | NFR-05 | Partial (A). Role, ownership, and history covered. Consolidated inspection and session check pending. |
-| TC-36 | NFR-06 | Partial (A/G). Three integration tests passed and architecture review posted. Clean-checkout Maven run pending. |
+| TC-36 | NFR-06 | Partial (A/G). The architecture review was posted and the combined standalone run passed 23 of 23 invocations. Clean-checkout Maven verification remains pending. |
 
 ## 3. Test procedures
 

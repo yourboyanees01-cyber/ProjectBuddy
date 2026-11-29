@@ -41,3 +41,9 @@ The separately distributed Windows ZIP contains the prebuilt JAR, launch scripts
 ## Software quality documentation
 
 See the [SQE documentation index](docs/README.md) for QA, test evidence, and metrics.
+
+## Submission and demonstration
+
+- [Final product and SQE report](docs/final-product-report.md)
+- [Live demonstration and viva guide](docs/demo-and-viva.md)
+- [Combined-master test and coverage evidence](docs/evidence/combined-master/README.md)
