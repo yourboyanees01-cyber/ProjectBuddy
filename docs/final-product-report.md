@@ -26,4 +26,4 @@ Anees coordinated application testing and recorded the last-place approval resul
 
 ## Known verification gaps
 
-The standalone combined run exceeded both configured coverage floors. Maven verification stopped during dependency resolution and must be recorded separately. The five-person usability trial and 500-team filtering benchmark remain pending. The full persistence snapshot and remaining partial cases also need evidence. Use [the non-functional execution record](testing/non-functional-and-uat-record.md) for those checks before final acceptance.
+The standalone combined run exceeded both configured coverage floors. The earlier local Maven attempt stopped during dependency resolution. The [GitHub Actions Maven verification](https://github.com/yourboyanees01-cyber/ProjectBuddy/actions/runs/46267154790) subsequently passed at the submission PR revision. The five-person usability trial and 500-team filtering benchmark remain pending. The full persistence snapshot and remaining partial cases also need evidence. Use [the non-functional execution record](testing/non-functional-and-uat-record.md) for those checks before final acceptance.

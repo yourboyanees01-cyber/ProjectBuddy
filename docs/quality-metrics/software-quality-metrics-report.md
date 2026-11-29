@@ -31,7 +31,7 @@ Verified fixes divided by logged product defects is **2 ÷ 2 × 100 = 100%**. Th
 | JaCoCo baseline | 9/9 | 193/703 = 27.5% | 63/200 = 31.5% |
 | JaCoCo follow-up | 12/12 | 359/703 = 51.1% | 94/200 = 47.0% |
 
-The follow-up added three headless Swing tests. Line coverage rose by **23.6 percentage points** and branch coverage by **15.5 points**. The counts are from separate runs. The [combined master standalone run](../evidence/combined-master/README.md) passed **23/23**, with **363/705 (51.49%)** line and **96/200 (48.00%)** branch coverage. Maven stopped during dependency resolution. Preserve the Maven gate result separately when available.
+The follow-up added three headless Swing tests. Line coverage rose by **23.6 percentage points** and branch coverage by **15.5 points**. The counts are from separate runs. The [combined master standalone run](../evidence/combined-master/README.md) passed **23/23**, with **363/705 (51.49%)** line and **96/200 (48.00%)** branch coverage. The local Maven attempt stopped during dependency resolution. The [Maven CI gate](https://github.com/yourboyanees01-cyber/ProjectBuddy/actions/runs/46267154790) subsequently passed on the submission PR. The coverage percentages above come from the earlier standalone run.
 
 ## 6. Limitations and actions
 

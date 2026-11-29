@@ -40,6 +40,8 @@ The separately distributed Windows ZIP contains the prebuilt JAR, launch scripts
 
 ## Software quality documentation
 
+[![Maven verification](https://github.com/yourboyanees01-cyber/ProjectBuddy/actions/workflows/maven-verify.yml/badge.svg?branch=master)](https://github.com/yourboyanees01-cyber/ProjectBuddy/actions/workflows/maven-verify.yml)
+
 See the [SQE documentation index](docs/README.md) for QA, test evidence, and metrics.
 
 ## Submission and demonstration
