@@ -87,10 +87,17 @@ final class ProjectBuddyTest {
         assertFalse(ProjectRecords.decline(initial, second));
         assertEquals(Approval.UNAVAILABLE, Store.approveJoinRequest(initial, second));
         assertTrue(ProjectRecords.pending(team, second).isEmpty());
+        var rosterBeforeDecline = ProjectRecords.members(team, owner);
         assertTrue(ProjectRecords.decline(initial, owner));
+        assertEquals(rosterBeforeDecline, ProjectRecords.members(team, owner));
         assertFalse(ProjectRecords.decline(initial, owner));
         assertEquals("Declined", ProjectRecords.list(View.HISTORY, first, "").getFirst()[2]);
         assertTrue(Store.submitJoinRequest(team, first));
+        var resubmissionHistory = ProjectRecords.list(View.HISTORY, first, "");
+        assertEquals(2, resubmissionHistory.size());
+        assertEquals(List.of("Declined", "Pending"),
+                resubmissionHistory.stream().map(row -> (String) row[2]).sorted().toList());
+        assertEquals(rosterBeforeDecline, ProjectRecords.members(team, owner));
         assertTrue(Store.submitJoinRequest(team, second));
         var pending = ProjectRecords.pending(team, owner);
         assertEquals("Pending", ProjectRecords.list(View.HISTORY, second, "").getFirst()[2]);
