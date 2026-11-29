@@ -11,7 +11,7 @@ Likelihood is low for uncommon conditions, medium for plausible routine conditio
 | R01 | Approvals exceed capacity | Medium | High | Request tester | Block approval at capacity. [TC-21](../evidence/README.md) | Verified for tested scenario |
 | R02 | Failed write leaves inconsistent records | Medium | High | Integration tester | Inject failed membership writes in both transactions. TC-32 | Verified in integration |
 | R03 | Unauthorized decisions or moderation | Medium | High | Security reviewer | Check signed-out access, role, and ownership. TC-18, TC-30, TC-35 | Monitoring |
-| R04 | Records disappear after restart | Medium | High | Persistence reviewer | Reopen the same database and compare all records. [My Teams retest](../my-teams-restart-check.md) | Full comparison open |
+| R04 | Records disappear after restart | Medium | High | Persistence reviewer | Reopen the same database and compare all records. [My Teams retest](../testing/manual-checks/my-teams-restart-check.md) | Full comparison open |
 | R05 | Hidden listings appear to students | Medium | Medium | Admin tester | Check discovery after hide and restore. TC-29 | Verified for tested case |
 | R06 | First-time users struggle with join requests | Medium | Medium | UAT coordinator | Time five uncoached users. TC-31 | Open |
 | R07 | Filtering slows with 500 teams | Medium | Medium | Performance tester | Record ten filter timings after warm-up. TC-34 | Open |
