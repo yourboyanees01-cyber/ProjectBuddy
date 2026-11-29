@@ -20,3 +20,10 @@ membership in another team. Note the names of both teams.
 
 Both teams still appear in their respective tabs after restart.
 Record the build, actual result, and an evidence link if available.
+
+
+## Windows retest result
+
+- Teams I Created before and after restart: [team name or change observed]
+- Joined Teams before and after restart: [team name or change observed]
+- Result: [Pass if both teams stayed in their tabs, otherwise Fail]
