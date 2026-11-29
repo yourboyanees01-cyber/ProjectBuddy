@@ -11,7 +11,11 @@ permissions:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -21,12 +25,18 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Verify tests and coverage
-        run: mvn --batch-mode --no-transfer-progress -Djava.awt.headless=true clean verify
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            ./mvnw.cmd --batch-mode --no-transfer-progress "-Djava.awt.headless=true" clean verify
+          else
+            ./mvnw --batch-mode --no-transfer-progress -Djava.awt.headless=true clean verify
+          fi
       - name: Retain test and coverage reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: projectbuddy-verification
+          name: projectbuddy-verification-${{ matrix.os }}
           path: |
             target/surefire-reports/
             target/site/jacoco/

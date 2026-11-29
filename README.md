@@ -15,7 +15,7 @@ On macOS or Linux, open a graphical desktop terminal in this folder and run `jav
 
 ## Build from source
 
-Use JDK 21 and Maven, then run `mvn clean package` from the folder containing `pom.xml`. This compiles the source and runs the integration tests against a separate temporary database. To run source changes from IntelliJ, import the folder as a Maven project and run `org.example.Main`. Use the ProjectBuddy folder as the working directory.
+Use JDK 21 and the included Maven Wrapper. From the folder containing `pom.xml`, run `.\mvnw.cmd clean verify` on Windows or `./mvnw clean verify` on Linux and macOS. The wrapper downloads the pinned Maven version on its first run. This compiles the source and runs the integration tests against a separate temporary database. To run source changes from IntelliJ, import the folder as a Maven project and run `org.example.Main`. Use the ProjectBuddy folder as the working directory.
 
 The separately distributed Windows ZIP contains the prebuilt JAR, launch scripts, and runtime dependencies. The Maven-built JAR is a standard project artifact and uses Maven dependencies when launched from the IDE.
 
@@ -49,3 +49,5 @@ See the [SQE documentation index](docs/README.md) for QA, test evidence, and met
 - [Final product and SQE report](docs/final-product-report.md)
 - [Live demonstration and viva guide](docs/demo-and-viva.md)
 - [Combined-master test and coverage evidence](docs/evidence/combined-master/README.md)
+
+See the [SQLite database guide](database/README.md) for the schema, runtime data, and test database setup.
