@@ -79,6 +79,10 @@ The timed five-person usability trial and 500-team filter benchmark remain pendi
 
 ## Team
 
-**Anees Hussain** · **Pirha Mahar** · **Araza Memon**
+| Team member | GitHub |
+|---|---|
+| Anees Hussain | [@yourboyanees01-cyber](https://github.com/yourboyanees01-cyber) |
+| Pirha Mahar | [@Pirhaa](https://github.com/Pirhaa) |
+| Araza Memon | [@ArazaM414](https://github.com/ArazaM414) |
 
 See the [design review and contribution record](https://github.com/yourboyanees01-cyber/ProjectBuddy/issues/3).
