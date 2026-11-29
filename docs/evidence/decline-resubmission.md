@@ -8,3 +8,7 @@ The [combined JUnit run](combined-master/README.md) passed 23 of 23 tests. The [
 | Araza’s manual Windows walkthrough | Pending in #15 |
 
 Use the [Windows procedure](../testing/decline-resubmission-check.md) and record observed results after the run. These notes were prepared with Codex assistance. No new manual execution is claimed.
+
+## Automated Windows and Linux retest
+
+[PR #17](https://github.com/yourboyanees01-cyber/ProjectBuddy/pull/17) added explicit assertions for an unchanged roster and the original Declined and new Pending request records. [GitHub Actions run 46283570662](https://github.com/yourboyanees01-cyber/ProjectBuddy/actions/runs/46283570662) passed Maven verification on Windows and Linux. This run verifies the automated regression. The manual Swing walkthrough remains unverified.
