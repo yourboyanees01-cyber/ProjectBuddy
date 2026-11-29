@@ -1,0 +1,48 @@
+╷
+├─ JUnit Platform Suite ✔
+├─ JUnit Jupiter ✔
+│  ├─ ProjectBuddyTest ✔
+│  │  ├─ teamCapacityBoundary(int, boolean) ✔
+│  │  │  ├─ [1] 1, false ✔
+│  │  │  ├─ [2] 2, true ✔
+│  │  │  └─ [3] 3, true ✔
+│  │  ├─ creatorPanelEnablesDecisionsOnlyForSelectedPendingRequest() ✔
+│  │  ├─ requestHistoryOwnershipAndCapacity() ✔
+│  │  ├─ joinRequestOpenPlacesBoundary(int, boolean) ✔
+│  │  │  ├─ [1] 0, false ✔
+│  │  │  ├─ [2] 1, true ✔
+│  │  │  └─ [3] 2, true ✔
+│  │  ├─ administratorListingPanelHidesAndRestoresSelectedListing() ✔
+│  │  ├─ failedMembershipWriteRollsBackApproval() ✔
+│  │  ├─ myTeamsDisplaysOwnedAndJoinedMemberships() ✔
+│  │  └─ registrationAndAdminModeration() ✔
+│  └─ TeamCapacityTest ✔
+│     ├─ acceptsWholeNumbersAtOrAboveMinimum(String, int) ✔
+│     │  ├─ accepts 2 as 2 ✔
+│     │  ├─ accepts 3 as 3 ✔
+│     │  └─ accepts  4  as 4 ✔
+│     └─ rejectsInvalidInput(String) ✔
+│        ├─ rejects [] ✔
+│        ├─ rejects [ ] ✔
+│        ├─ rejects [0] ✔
+│        ├─ rejects [1] ✔
+│        ├─ rejects [-1] ✔
+│        ├─ rejects [2.5] ✔
+│        ├─ rejects [abc] ✔
+│        └─ rejects [2147483648] ✔
+└─ JUnit Vintage ✔
+
+Test run finished after 11053 ms
+[         9 containers found      ]
+[         0 containers skipped    ]
+[         9 containers started    ]
+[         0 containers aborted    ]
+[         9 containers successful ]
+[         0 containers failed     ]
+[        23 tests found           ]
+[         0 tests skipped         ]
+[        23 tests started         ]
+[         0 tests aborted         ]
+[        23 tests successful      ]
+[         0 tests failed          ]
+
