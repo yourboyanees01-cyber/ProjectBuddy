@@ -35,7 +35,7 @@ On a disposable fixture, inject a membership-insert failure separately during cr
 
 ### TC-33 Persistence
 
-Record account, team, membership, request, and moderation values. Close and reopen the same database through the app and compare each item. Pass when every tracked value matches. [Pirha’s My Teams result](../my-teams-restart-check.md) covers the two membership views.
+Record account, team, membership, request, and moderation values. Close and reopen the same database through the app and compare each item. Pass when every tracked value matches. [Pirha’s My Teams result](manual-checks/my-teams-restart-check.md) covers the two membership views.
 
 ### TC-34 Filtering performance
 

@@ -10,4 +10,4 @@ On 29 November 2026, the Windows walkthrough showed three members on a team with
 
 ## TC-33 My Teams persistence
 
-Pirha Mahar (@Pirhaa) verified that created and approved teams remained in their respective My Teams tabs after restarting ProjectBuddy. See [her recorded result](https://github.com/yourboyanees01-cyber/ProjectBuddy/issues/3#issuecomment-7246562043) and the [restart procedure](../my-teams-restart-check.md). The full TC-33 case remains Partial.
+Pirha Mahar (@Pirhaa) verified that created and approved teams remained in their respective My Teams tabs after restarting ProjectBuddy. See [her recorded result](https://github.com/yourboyanees01-cyber/ProjectBuddy/issues/3#issuecomment-7246562043) and the [restart procedure](../testing/manual-checks/my-teams-restart-check.md). The full TC-33 case remains Partial.

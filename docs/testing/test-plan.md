@@ -2,7 +2,7 @@
 
 ## Introduction and test items
 
-This plan applies to ProjectBuddy's Java Swing Windows desktop release with a local SQLite database. The recorded test baseline is [ba47a46](https://github.com/yourboyanees01-cyber/ProjectBuddy/commit/ba47a463ebae7176eb0c50c7faa649c75595f296). See the [36 test cases](test-cases.md) and [requirements traceability matrix](rtm.md).
+This plan applies to ProjectBuddy's Java Swing Windows desktop release with a local SQLite database. The recorded test baseline is [ba47a46](https://github.com/yourboyanees01-cyber/ProjectBuddy/commit/ba47a463ebae7176eb0c50c7faa649c75595f296). See the [36 test cases](test-cases.md) and [requirements traceability matrix](../requirements/rtm.md).
 
 ## Features in scope
 

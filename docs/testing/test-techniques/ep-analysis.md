@@ -23,8 +23,8 @@ Equivalence partitioning samples a class. Add boundary-value tests at capacity *
 
 ## Evidence
 
-- [Test cases](test-cases.md) and [requirements traceability matrix](rtm.md)
-- [JUnit integration tests](../src/test/java/org/example/ProjectBuddyTest.java)
+- [Test cases](../test-cases.md) and [requirements traceability matrix](../../requirements/rtm.md)
+- [JUnit integration tests](../../../src/test/java/org/example/ProjectBuddyTest.java)
 - [Windows capacity approval result](https://github.com/yourboyanees01-cyber/ProjectBuddy/issues/3#issuecomment-7246479128)
 
 The status column uses previously recorded results. It does not represent a new test run.
