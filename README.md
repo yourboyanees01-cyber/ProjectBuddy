@@ -37,3 +37,7 @@ The separately distributed Windows ZIP contains the prebuilt JAR, launch scripts
 - Windows manual checks passed for registration, sign-in, team creation and ownership, request submission, approval and decline, Joined Teams, administrator sign-in, listing hide and restore, student deactivation and reactivation, and persistence after restart.
 - All three Java/SQLite integration tests passed. They cover account and listing moderation, request history and capacity, and rollback after a membership write failure.
 - The formal five-person usability test and 500-team performance test remain pending.
+
+## Software quality documentation
+
+See the [SQE documentation index](docs/README.md) for QA, test evidence, and metrics.
