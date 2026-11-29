@@ -4,6 +4,8 @@
 
 On 29 November 2026, the Windows walkthrough showed three members on a team with a capacity of three. The next approval was blocked with the message “The team is full. The request is still Pending.” The applicant's My Requests screen still showed Pending.
 
+![ProjectBuddy warns that the team is full and the request remains Pending](TC-21-full-team-warning.png)
+
 **Result:** Pass for this walkthrough. The exact build commit was not recorded. The [earlier two-member test](https://github.com/yourboyanees01-cyber/ProjectBuddy/issues/3#issuecomment-7246479128) is a separate run.
 
 ## TC-33 My Teams persistence
