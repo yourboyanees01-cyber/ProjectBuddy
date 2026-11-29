@@ -1,6 +1,16 @@
 package org.example;
 
+import java.awt.Component;
+import java.awt.Container;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JButton;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
 import java.nio.file.Path;
 import org.junit.jupiter.api.io.TempDir;
 import org.example.ProjectRecords.View;
@@ -17,15 +27,18 @@ final class ProjectBuddyTest {
     @TempDir
     static Path tempDirectory;
 
+    private static long administrator;
+
     @BeforeAll
     static void initialize() throws Exception {
         System.setProperty("projectbuddy.database", tempDirectory.resolve("test.db").toString());
         Store.initializeDatabase();
+        administrator = createAccount("setup", true);
     }
 
     @Test
     void registrationAndAdminModeration() throws Exception {
-        long admin = createAccount("setup", true);
+        long admin = administrator;
         long student = createAccount("moderation-student", false);
         assertFalse(Accounts.register("Other Administrator", "other-admin", password(), true));
         assertFalse(Accounts.register("Duplicate", "moderation-student", password()));
@@ -158,6 +171,105 @@ final class ProjectBuddyTest {
         if (allowed) {
             assertEquals("Pending", history.getFirst()[2]);
         }
+    }
+
+    @Test
+    void myTeamsDisplaysOwnedAndJoinedMemberships() throws Exception {
+        long owner = createAccount("panel-owner", false);
+        long member = createAccount("panel-member", false);
+        long owned = createTeam(owner, "UI", "Owned", 2);
+        assertEquals(1, ProjectRecords.members(owned, owner).size());
+        long joined = createTeam(member, "UI", "Joined", 3);
+        assertTrue(Store.submitJoinRequest(joined, owner));
+        long request = ProjectRecords.pending(joined, member).getFirst().id();
+        assertEquals(Approval.ACCEPTED, Store.approveJoinRequest(request, member));
+
+        SwingUtilities.invokeAndWait(() -> {
+            var panel = new MyTeamsPanel(owner, () -> {});
+            var tabs = components(panel, JTabbedPane.class).getFirst();
+            assertEquals("Teams I Created", tabs.getTitleAt(0));
+            assertEquals("Joined Teams", tabs.getTitleAt(1));
+            var ownedTable = components(tabs.getComponentAt(0), JTable.class).getFirst();
+            var joinedTable = components(tabs.getComponentAt(1), JTable.class).getFirst();
+            assertEquals("Owned", ownedTable.getValueAt(0, 0));
+            assertEquals("Joined", joinedTable.getValueAt(0, 0));
+            assertEquals(2, joinedTable.getValueAt(0, 2));
+            assertFalse(joinedTable.isCellEditable(0, 0));
+            var memberPanel = new MyTeamsPanel(member, () -> {});
+            assertTrue(components(memberPanel, JLabel.class).stream()
+                    .anyMatch(label -> label.getText().equals("You haven't joined any teams yet.")));
+        });
+    }
+
+    @Test
+    void administratorListingPanelHidesAndRestoresSelectedListing() throws Exception {
+        long admin = administrator;
+        long owner = createAccount("listing-panel-owner", false);
+        createTeam(owner, "UI", "Moderated via panel", 3);
+
+        SwingUtilities.invokeAndWait(() -> {
+            var panel = new DataPanel(admin, () -> {}, View.LISTINGS);
+            var table = components(panel, JTable.class).getFirst();
+            assertFalse(button(panel, "Hide Listing").isEnabled());
+            int row = 0;
+            while (row < table.getRowCount() && !"Moderated via panel".equals(table.getValueAt(row, 0))) {
+                row++;
+            }
+            assertTrue(row < table.getRowCount(), "Seeded listing should be visible to the administrator");
+            table.setRowSelectionInterval(row, row);
+            button(panel, "Hide Listing").doClick(0);
+            assertEquals("Hidden", table.getValueAt(row, 3));
+            table.setRowSelectionInterval(row, row);
+            button(panel, "Restore Listing").doClick(0);
+            assertEquals("Visible", table.getValueAt(row, 3));
+            assertFalse(table.isCellEditable(row, 3));
+        });
+        assertTrue(java.util.Arrays.stream(Store.findVisibleTeams("UI", false, owner))
+                .anyMatch(row -> "Moderated via panel".equals(row[0])));
+    }
+
+    @Test
+    void creatorPanelEnablesDecisionsOnlyForSelectedPendingRequest() throws Exception {
+        long owner = createAccount("creator-panel-owner", false);
+        long applicant = createAccount("creator-panel-applicant", false);
+        long team = createTeam(owner, "UI", "Review panel team", 2);
+        assertTrue(Store.submitJoinRequest(team, applicant));
+
+        SwingUtilities.invokeAndWait(() -> {
+            var panel = new CreatorPanel(owner, () -> {});
+            var lists = components(panel, JList.class);
+            var pending = lists.stream().filter(list ->
+                    list.getModel().getSize() == 1
+                    && list.getModel().getElementAt(0) instanceof ProjectRecords.Request).findFirst().orElseThrow();
+            assertTrue(pending.getModel().getElementAt(0).toString().contains("creator-panel-applicant"));
+            assertFalse(button(panel, "Approve").isEnabled());
+            pending.setSelectedIndex(0);
+            assertTrue(button(panel, "Approve").isEnabled());
+            assertTrue(button(panel, "Decline").isEnabled());
+            pending.clearSelection();
+            assertFalse(button(panel, "Decline").isEnabled());
+            var noTeams = new CreatorPanel(applicant, () -> {});
+            assertTrue(components(noTeams, JLabel.class).stream()
+                    .anyMatch(label -> label.getText().equals("You haven't created any teams yet.")));
+        });
+    }
+
+    private static JButton button(Container root, String text) {
+        return components(root, JButton.class).stream().filter(b -> b.getText().equals(text))
+                .findFirst().orElseThrow();
+    }
+
+    private static <T extends Component> List<T> components(Component root, Class<T> type) {
+        List<T> result = new ArrayList<>();
+        if (type.isInstance(root)) {
+            result.add(type.cast(root));
+        }
+        if (root instanceof Container parent) {
+            for (Component child : parent.getComponents()) {
+                result.addAll(components(child, type));
+            }
+        }
+        return result;
     }
 
     private static void execute(String sql) throws SQLException {
