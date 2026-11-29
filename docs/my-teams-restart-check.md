@@ -21,9 +21,9 @@ membership in another team. Note the names of both teams.
 Both teams still appear in their respective tabs after restart.
 Record the build, actual result, and an evidence link if available.
 
-
 ## Windows retest result
 
-- Teams I Created before and after restart: [team name or change observed]
-- Joined Teams before and after restart: [team name or change observed]
-- Result: [Pass if both teams stayed in their tabs, otherwise Fail]
+- **Teams I Created:** The created team was still listed after restart.
+- **Joined Teams:** The approved team was still listed after restart.
+- **Result: Pass** for the My Teams restart check.
+- **Evidence:** [Pirha’s Windows retest](https://github.com/yourboyanees01-cyber/ProjectBuddy/issues/3#issuecomment-7246562043)
