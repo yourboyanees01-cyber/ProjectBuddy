@@ -34,7 +34,7 @@ Use JDK 21 and run the wrapper from the repository root. The first run downloads
 
 | Platform | Command |
 |---|---|
-| Windows | ` .\mvnw.cmd clean verify` |
+| Windows | `.\mvnw.cmd clean verify` |
 | Linux or macOS | `./mvnw clean verify` |
 
 To launch from IntelliJ, import the repository as a Maven project and run `org.example.Main` with the repository root as the working directory. The Maven-built JAR uses the project dependencies when launched from the IDE.

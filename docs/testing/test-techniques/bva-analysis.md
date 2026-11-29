@@ -1,6 +1,6 @@
 # Boundary value analysis
 
-This extends the [equivalence partitioning analysis](ep-analysis.md) with the nearest values on either side of each supported transition. Test case IDs refer to the [test case register](../test-cases.md).
+This extends the [equivalence partitioning analysis](ep-analysis.md) with the nearest values on either side of each supported transition. Test case IDs refer to the [test plan records](../test-cases.md).
 
 | Rule | Values tested | Expected behavior | Verified result |
 |---|---|---|---|
