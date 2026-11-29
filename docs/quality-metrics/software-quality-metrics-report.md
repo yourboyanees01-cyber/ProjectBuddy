@@ -1,12 +1,38 @@
-# Software quality metrics report
+# ProjectBuddy software quality metrics report
 
-| Metric | Calculation | Result |
-|---|---|---:|
-| Pass rate among conclusive cases | 18 ÷ (18 + 0) | 100% |
-| Full passes across all planned cases | 18 ÷ 36 | 50% |
-| Requirements mapped to planned tests | 36 ÷ 36 | 100% |
-| Logged defects fixed and verified | 2 ÷ 2 | 100% |
+## 1. Reporting basis
 
-The formal report also records 12 Partial and 6 Pending cases. The mapping rate measures traceability. The defect rate covers the two documented defects.
+This Deliverable 7 record draws on [test execution](../testing/test-execution-report.md), the [RTM](../rtm.md), the [defect log](../testing/defect-report.md), and the [JUnit](../unit-testing-notes.md) and [JaCoCo](../coverage-notes.md) runs.
 
-The separate [JaCoCo run](../coverage-notes.md) recorded 51.1% line coverage and 47.0% branch coverage before the unit-test and coverage branches were combined. Usability and performance timings remain pending. See the [execution report](../testing/test-execution-report.md) for context.
+## 2. Formal test pass rates
+
+| Status | Count |
+|---|---:|
+| Pass | 18 |
+| Fail | 0 |
+| Partial | 12 |
+| Pending | 6 |
+
+Conclusive pass rate is passes divided by Pass plus Fail. **18 ÷ (18 + 0) × 100 = 100%.** Across all planned cases, **18 ÷ 36 × 100 = 50%** fully passed. Cases with at least some evidence total **30 ÷ 36 × 100 = 83.3%**. Complete the outstanding cases before reporting full-plan readiness.
+
+## 3. Requirements mapping
+
+Mapped requirements divided by total requirements is **(30 functional + 6 non-functional) ÷ 36 × 100 = 100%**. Each has a primary case. The formal full-pass share is **18 ÷ 36 = 50%**. Use the RTM to prioritize partial and pending requirements and link their eventual results.
+
+## 4. Defect retesting
+
+Verified fixes divided by logged product defects is **2 ÷ 2 × 100 = 100%**. The two records cover the missing Request to Join action and Joined Teams view. This describes the logged defects. Keep future fixes and retests traceable to their issues.
+
+## 5. Automated execution and coverage
+
+| Run | Passed / executed | Line coverage | Branch coverage |
+|---|---:|---:|---:|
+| Capacity-validation branch | 20/20 | — | — |
+| JaCoCo baseline | 9/9 | 193/703 = 27.5% | 63/200 = 31.5% |
+| JaCoCo follow-up | 12/12 | 359/703 = 51.1% | 94/200 = 47.0% |
+
+The follow-up added three headless Swing tests. Line coverage rose by **23.6 percentage points** and branch coverage by **15.5 points**. The counts are from separate runs. Run combined Maven verification and retain its log and report before publishing combined-build figures.
+
+## 6. Limitations and actions
+
+Formal usability and application response timing remain pending. Collect the five user task times and ten 500-team filter durations in the [execution record](../testing/non-functional-and-uat-record.md). Defect density requires a verified size measure tied to the same baseline. Update the test record first, then recalculate the metrics and document any denominator changes.
