@@ -27,9 +27,9 @@ Use focused branches and PRs. Link affected cases or issues and retain the teste
 
 | Review | Checklist |
 |---|---|
-| Requirements | Check IDs, acceptance criteria, scope and complete test mapping using the [RTM](../rtm.md). |
+| Requirements | Check IDs, acceptance criteria, scope and complete test mapping using the [RTM](../testing/rtm.md). |
 | Design | Compare Swing responsibilities and SQLite relationships with the design. Check ownership, transactions, and restart behavior. |
-| Code | Use the [review checklist](../code-review-checklist.md) to assess correctness, readability, tests, design, and risk. |
+| Code | Use the [review checklist](code-review-checklist.md) to assess correctness, readability, tests, design, and risk. |
 | Execution evidence | Verify the build, steps, actual outcome, status, and evidence in the [execution report](../testing/test-execution-report.md). |
 
 Record findings on the PR or issue. Verify corrections against the original failing case before closure.

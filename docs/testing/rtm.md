@@ -26,7 +26,7 @@ All 30 functional and six non-functional requirements have a primary case in the
 | FR-18 | [TC-18](test-cases.md#tc-13-to-tc-18) | Noncreator cannot decide requests | Pass | Pass (A). Unauthorized decisions were rejected. | — |
 | FR-19 | [TC-19](test-cases.md#tc-19-to-tc-24) | Prevent a second decision | Pass | Pass (A). Both repeat decisions were rejected. | — |
 | FR-20 | [TC-20](test-cases.md#tc-19-to-tc-24) | Approve with a place available | Pass | Pass (W/A). Approval and membership confirmed. | [#4](https://github.com/yourboyanees01-cyber/ProjectBuddy/issues/4) |
-| FR-21 | [TC-21](test-cases.md#tc-19-to-tc-24) | Reject approval when full | Pass | Pass (A/G). Automated and manual Windows results posted. | [Windows evidence](evidence/README.md) |
+| FR-21 | [TC-21](test-cases.md#tc-19-to-tc-24) | Reject approval when full | Pass | Pass (A/G). Automated and manual Windows results posted. | [Windows evidence](../evidence/README.md) |
 | FR-22 | [TC-22](test-cases.md#tc-19-to-tc-24) | Decline a pending request | Pass | Pass (W/A). Decline and unchanged roster reported in the Windows walkthrough. | — |
 | FR-23 | [TC-23](test-cases.md#tc-19-to-tc-24) | Persist operational records | Partial | Partial (W/A). Main records and statuses survived. Full moderation-state comparison pending. | — |
 | FR-24 | [TC-24](test-cases.md#tc-19-to-tc-24) | Recover from a storage error | Pending | Pending. Automated rollback is recorded separately under TC-32. | — |
@@ -50,6 +50,6 @@ All 30 functional and six non-functional requirements have a primary case in the
 
 ## Verification layers and maintenance
 
-[JUnit unit tests](unit-testing-notes.md) cover capacity parsing. [SQLite and Swing checks](coverage-notes.md) cover selected persistence and panel behavior. The [Windows evidence index](evidence/README.md) records manual outcomes. [Formal UAT and filtering procedures](testing/non-functional-and-uat-record.md) cover the outstanding timing targets.
+[JUnit unit tests](../unit-testing-notes.md) cover capacity parsing. [SQLite and Swing checks](../quality-metrics/coverage-notes.md) cover selected persistence and panel behavior. The [Windows evidence index](../evidence/README.md) records manual outcomes. [Formal UAT and filtering procedures](non-functional-and-uat-record.md) cover the outstanding timing targets.
 
-Update the case result and this matrix together when evidence changes. For any reproduced failure, link its entry in the [defect report](testing/defect-report.md) and record a retest.
+Update the case result and this matrix together when evidence changes. For any reproduced failure, link its entry in the [defect report](defect-report.md) and record a retest.

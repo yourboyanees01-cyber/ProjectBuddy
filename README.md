@@ -73,9 +73,9 @@ To launch from IntelliJ, import the repository as a Maven project and run `org.e
 | Maven verification | [Passed on Windows and Linux](https://github.com/yourboyanees01-cyber/ProjectBuddy/actions/runs/46267802714) |
 | Combined standalone run | [23/23 passed, 51.49% line and 48.00% branch coverage](docs/evidence/combined-master/README.md) |
 | Formal test case baseline | [18 Pass, 12 Partial, 6 Pending](docs/testing/test-execution-report.md) |
-| Requirements traceability | [36 requirements mapped to tests](docs/rtm.md) |
+| Requirements traceability | [36 requirements mapped to tests](docs/testing/rtm.md) |
 
-The timed five-person usability trial and 500-team filter benchmark remain pending. See the [test cases](docs/test-cases.md), [quality metrics](docs/quality-metrics/software-quality-metrics-report.md), [final report](docs/final-product-report.md), and [demo guide](docs/demo-and-viva.md).
+The timed five-person usability trial and 500-team filter benchmark remain pending. See the [test cases](docs/testing/test-cases.md), [quality metrics](docs/quality-metrics/software-quality-metrics-report.md), [final report](docs/final-product-report.md), and [demo guide](docs/demo-and-viva.md).
 
 ## Team
 

@@ -2,7 +2,7 @@
 
 ## 1. Reporting basis
 
-This Deliverable 7 record draws on [test execution](../testing/test-execution-report.md), the [RTM](../rtm.md), the [defect log](../testing/defect-report.md), and the [JUnit](../unit-testing-notes.md) and [JaCoCo](../coverage-notes.md) runs.
+This Deliverable 7 record draws on [test execution](../testing/test-execution-report.md), the [RTM](../testing/rtm.md), the [defect log](../testing/defect-report.md), and the [JUnit](../unit-testing-notes.md) and [JaCoCo](coverage-notes.md) runs.
 
 ## 2. Formal test pass rates
 

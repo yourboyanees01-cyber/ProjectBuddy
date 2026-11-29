@@ -1,6 +1,6 @@
 # Boundary value analysis
 
-This extends the [equivalence partitioning analysis](ep-analysis.md) with the nearest values on either side of each supported transition. Test case IDs refer to the [test plan records](test-cases.md).
+This extends the [equivalence partitioning analysis](ep-analysis.md) with the nearest values on either side of each supported transition. Test case IDs refer to the [test plan records](../test-cases.md).
 
 | Rule | Values tested | Expected behavior | Verified result |
 |---|---|---|---|
@@ -10,7 +10,7 @@ This extends the [equivalence partitioning analysis](ep-analysis.md) with the ne
 
 ## Execution evidence
 
-[ProjectBuddyTest.java](../src/test/java/org/example/ProjectBuddyTest.java) contains the two parameterized tests and the existing approval test. The suite ran with Java 21-compatible compilation and the JUnit console launcher against SQLite.
+[ProjectBuddyTest.java](../../../src/test/java/org/example/ProjectBuddyTest.java) contains the two parameterized tests and the existing approval test. The suite ran with Java 21-compatible compilation and the JUnit console launcher against SQLite.
 
 ```text
 9 tests found
