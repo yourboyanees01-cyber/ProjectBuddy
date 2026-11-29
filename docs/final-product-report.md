@@ -12,7 +12,7 @@ Swing screens collect inputs and display results. Application rules enforce capa
 
 | Measure | Evidence |
 |---|---|
-| Requirements traceability | [36 of 36 requirements mapped](requirements/rtm.md) |
+| Requirements traceability | [36 of 36 requirements mapped](testing/rtm.md) |
 | Formal case baseline | [18 Pass, 12 Partial, 6 Pending](testing/test-execution-report.md) |
 | Combined automated verification | [23 of 23 standalone JUnit invocations passed](evidence/combined-master/README.md) |
 | Combined code coverage | 51.49% lines and 48.00% branches on the documented tested revision |
